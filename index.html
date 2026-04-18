@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يوروكونسلت - نظام الأرشيف والمشاريع</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            dark: '#022c22',    // Emerald 950
+                            main: '#064e3b',    // Emerald 900
+                            light: '#047857',   // Emerald 700
+                            neon: '#10b981',    // Emerald 500
+                            glow: '#34d399',    // Emerald 400
+                            gold: '#D4AF37',    // Classic Gold
+                            goldLight: '#FBE8A6' // Light Gold
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #011a14;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(2, 44, 34, 0.5); }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; box-shadow: inset 0 0 6px rgba(0,0,0,0.3); }
+        ::-webkit-scrollbar-thumb:hover { background: #34d399; }
+
+        /* Particles Network Background */
+        #particles-js { position: fixed; width: 100%; height: 100%; top: 0; left: 0; z-index: -2; }
+
+        /* Video Background Layer */
+        .video-background {
+            position: fixed; bottom: 100px; left: 5px; width: 25vw; min-width: 450px; max-width: 550px;
+            z-index: -3; opacity: 0.6; mix-blend-mode: screen; filter: hue-rotate(-20deg) saturate(220%) brightness(115%);
+            pointer-events: none; border-radius: 1rem;
+        }
+        .video-background2 {
+            position: fixed; bottom: 100px; right: 5px; width: 25vw; min-width: 450px; max-width: 550px;
+            z-index: -3; opacity: 0.6; mix-blend-mode: screen; filter: hue-rotate(-20deg) saturate(220%) brightness(115%);
+            pointer-events: none; border-radius: 1rem;
+        }
+
+        /* Animated Glowing Orbs */
+        .glow-orb { position: fixed; border-radius: 50%; filter: blur(120px); z-index: -1; animation: float 10s infinite alternate ease-in-out; opacity: 0.4; pointer-events: none;}
+        .orb-1 { width: 400px; height: 400px; background: #064e3b; top: -10%; right: -10%; }
+        .orb-2 { width: 300px; height: 300px; background: #10b981; bottom: -10%; left: -10%; animation-delay: -5s; }
+        .orb-3 { width: 250px; height: 250px; background: #10b981; top: 40%; left: 40%; animation-duration: 15s; opacity: 0.2; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 50px) scale(1.2); }
+        }
+
+        /* Glassmorphism Containers with Neon Effect */
+        .glass-card {
+            background: rgba(2, 44, 34, 0.6); 
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(16, 185, 129, 0.15), inset 0 0 20px rgba(16, 185, 129, 0.05);
+            position: relative; overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(16, 185, 129, 0.3), inset 0 0 20px rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.6);
+        }
+        
+        .glass-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #10b981, #34d399, #10b981, transparent);
+            background-size: 200% auto; animation: shine 3s linear infinite; z-index: 10;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+
+        /* Neon Button */
+        .btn-neon {
+            background: linear-gradient(45deg, #047857, #10b981); position: relative; z-index: 1; overflow: hidden; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        .btn-neon::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, #10b981, #047857); z-index: -1; transition: opacity 0.3s ease; opacity: 0;
+        }
+        .btn-neon:hover::after { opacity: 1; }
+        .btn-neon:hover:not(:disabled) { box-shadow: 0 0 25px rgba(16, 185, 129, 0.8); transform: translateY(-2px); }
+        .btn-neon:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .hidden-view { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Filter: brightness(0) invert(1) makes the logo solid white */
+        .logo-img { filter: brightness(0) invert(1); drop-shadow: 0 0 15px rgba(255,255,255,0.8); }
+        
+        /* Central Hub Neon Pulse */
+        .hub-logo-blink { animation: super-pulse 2.5s ease-in-out infinite; }
+        @keyframes super-pulse {
+            0%, 100% { filter: brightness(0) invert(1) drop-shadow(0 0 15px rgba(255,255,255,0.8)); transform: scale(1); }
+            50% { filter: brightness(0) invert(1) drop-shadow(0 0 40px rgba(16,185,129,1)); transform: scale(1.05); }
+        }
+        
+        /* Table Neon Rows */
+        tbody tr { transition: all 0.2s ease; }
+        tbody tr:hover { background-color: rgba(16, 185, 129, 0.1); text-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Background Elements -->
+    <video autoplay loop muted playsinline class="video-background"><source src="GettyImages-1328574341.mp4" type="video/mp4" onerror="this.style.display='none'"></video>
+    <video autoplay loop muted playsinline class="video-background2"><source src="GettyImages-1328574341.mp4" type="video/mp4" onerror="this.style.display='none'"></video>
+    <div id="particles-js"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: LOGIN SCREEN -->
+    <!-- ========================================== -->
+    <div id="view-login" class="min-h-screen flex items-center justify-center relative z-10 w-full px-4">
+        <div class="glass-card p-8 md:p-10 rounded-[2rem] shadow-2xl w-full max-w-md border border-brand-neon/40 shadow-[0_0_40px_rgba(16,185,129,0.25)]">
+            
+            <div class="flex flex-col items-center mb-8">
+                <img src="https://image2url.com/r2/default/images/1773558610625-b250b6cd-d224-421f-b749-0894a9cf0602.png" alt="Logo" class="w-36 h-auto object-contain logo-img mb-4" />
+                <h2 class="text-3xl font-black text-white tracking-wide text-shadow-[0_0_10px_rgba(16,185,129,0.8)] leading-tight text-center">يوروكونسلت</h2>
+                <p class="text-brand-glow font-bold text-sm tracking-widest uppercase mt-1 drop-shadow-[0_0_5px_rgba(52,211,153,0.8)] text-center">بوابة الأرشيف وإدارة المشاريع</p>
+            </div>
+
+            <div id="login-error" class="hidden mb-4 p-3 bg-red-500/20 text-red-200 rounded-xl text-sm font-bold text-center border border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.3)]"></div>
+
+            <form id="login-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-brand-glow mb-2"><i class="fa-solid fa-user text-brand-neon ml-2"></i>اسم المستخدم</label>
+                    <input type="text" id="username" class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-3 px-4 focus:outline-none focus:border-brand-glow focus:ring-2 focus:ring-brand-glow/50 font-semibold shadow-[inset_0_0_10px_rgba(16,185,129,0.1)] transition-all" placeholder="admin أو pm_makkah1" required />
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-brand-glow mb-2"><i class="fa-solid fa-lock text-brand-neon ml-2"></i>كلمة المرور</label>
+                    <input type="password" id="password" class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-3 px-4 focus:outline-none focus:border-brand-glow focus:ring-2 focus:ring-brand-glow/50 font-semibold shadow-[inset_0_0_10px_rgba(16,185,129,0.1)] transition-all" placeholder="أدخل 123 للتجربة" required />
+                </div>
+                <button type="submit" id="login-btn" class="btn-neon w-full flex justify-center items-center gap-2 text-white font-bold py-3.5 rounded-xl mt-4 text-lg">
+                    <span>تسجيل الدخول للنظام</span>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <button id="toggle-users-btn" class="text-xs font-bold text-brand-glow hover:text-white underline underline-offset-4 transition-colors drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]">عرض الحسابات التجريبية (14 مشروع)</button>
+            </div>
+            
+            <div id="users-list" class="hidden mt-4 max-h-48 overflow-y-auto bg-[#011a14]/90 border border-brand-neon/50 shadow-[0_0_20px_rgba(16,185,129,0.2)] rounded-xl p-3 text-xs text-gray-300 space-y-2 custom-scrollbar"></div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: FULL-SCREEN ADMIN HUB -->
+    <!-- ========================================== -->
+    <div id="view-admin-hub" class="hidden-view min-h-screen w-full flex items-center justify-center relative z-20">
+        <button onclick="logout()" class="absolute top-8 left-8 text-red-400 hover:text-white bg-red-500/20 hover:bg-red-600 p-3 rounded-xl border border-red-500/50 transition-all z-50 shadow-[0_0_15px_rgba(239,68,68,0.4)] flex items-center gap-2 font-bold">
+            تسجيل خروج <i class="fa-solid fa-power-off"></i>
+        </button>
+        <div id="hub-container" class="relative w-full max-w-[800px] h-[800px] scale-[0.6] sm:scale-75 lg:scale-100 flex items-center justify-center">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: MAIN APP INTERFACE (SIDEBAR + CONTENT) -->
+    <!-- ========================================== -->
+    <div id="view-app-layout" class="hidden-view min-h-screen relative z-10 w-full flex">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed top-0 right-0 h-full w-72 z-50 glass-card border-y-0 border-r-0 border-l border-brand-neon/50 flex flex-col">
+            <div class="p-8 border-b border-brand-neon/30 flex items-center gap-3 bg-brand-main/40">
+                <div class="w-12 h-12 rounded-xl bg-[#011a14] border-2 border-brand-neon p-2 flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.5)]">
+                    <img src="https://image2url.com/r2/default/images/1773558610625-b250b6cd-d224-421f-b749-0894a9cf0602.png" class="w-full h-full object-contain logo-img" />
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]">يوروكونسلت</h1>
+                    <p id="sidebar-role-title" class="text-[10px] font-bold tracking-widest uppercase text-brand-glow drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]"></p>
+                </div>
+            </div>
+            
+            <nav id="nav-sidebar-items" class="p-6 flex-1 overflow-y-auto space-y-2 custom-scrollbar">
+                <!-- Injected via JS -->
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 lg:mr-72 min-h-screen pb-10 flex flex-col">
+            <!-- Header -->
+            <header class="glass-card border-x-0 border-t-0 px-8 py-4 flex items-center justify-between sticky top-0 z-30 mb-6 bg-brand-dark/80">
+                <div class="flex items-center gap-3">
+                    <button onclick="backToHub()" id="btn-back-hub" class="hidden-view p-2.5 bg-brand-neon/20 text-brand-glow rounded-xl border border-brand-neon/50 hover:bg-brand-neon/40 hover:shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all ml-2" title="العودة للمركز">
+                        <i class="fa-solid fa-house text-lg"></i>
+                    </button>
+                    <i class="fa-solid fa-earth-americas text-2xl text-brand-neon drop-shadow-[0_0_8px_rgba(16,185,129,0.8)] hidden md:block"></i>
+                    <h2 id="header-title" class="text-xl md:text-2xl font-black text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]">المركز الإداري</h2>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    <div class="hidden md:flex flex-col items-end border-r border-brand-neon/50 pr-6 mr-2">
+                        <span id="user-name-display" class="text-sm font-bold text-white drop-shadow-md"></span>
+                        <span id="user-role-display" class="text-xs font-bold text-brand-glow"></span>
+                    </div>
+                    <button onclick="logout()" class="p-2.5 text-red-400 hover:text-white bg-red-500/10 hover:bg-red-600 rounded-xl border border-red-500/30 transition-all shadow-[0_0_10px_rgba(239,68,68,0.2)] hover:shadow-[0_0_15px_rgba(239,68,68,0.6)]" title="تسجيل خروج">
+                        <i class="fa-solid fa-power-off text-xl"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="px-4 md:px-8 max-w-7xl w-full mx-auto relative z-10 flex-1" id="tab-contents-container">
+                
+                <!-- PM TABS -->
+                <div id="tab-pm-upload" class="tab-content hidden-view glass-card p-8 rounded-3xl max-w-3xl mx-auto">
+                    <h3 class="text-2xl font-bold mb-2 text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-cloud-arrow-up text-brand-neon ml-2"></i> رفع تقرير العمل (Drive)</h3>
+                    <p class="text-sm text-gray-300 mb-8">ارفع تقاريرك الدورية ليتم أتمتة المجلدات والبيانات.</p>
+                    
+                    <div id="upload-success" class="hidden mb-6 p-4 bg-brand-neon/20 text-brand-glow rounded-xl border border-brand-neon/50 flex items-center gap-3 font-bold shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                        <i class="fa-solid fa-circle-check text-2xl"></i> تم الرفع والمزامنة بنجاح!
+                    </div>
+
+                    <form id="upload-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-2 text-brand-glow">المشروع الحالي</label>
+                                <input type="text" id="pm-project-name" disabled class="w-full p-3 rounded-xl bg-[#011a14] border border-brand-neon/30 text-white opacity-70" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2 text-brand-glow">المنطقة</label>
+                                <input type="text" id="pm-project-region" disabled class="w-full p-3 rounded-xl bg-[#011a14] border border-brand-neon/30 text-white opacity-70" />
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-bold mb-2 text-brand-glow">المرفقات (PDF, Excel, الصور)</label>
+                            <div class="border-2 border-dashed border-brand-neon/50 bg-[#011a14]/50 hover:bg-brand-neon/10 rounded-2xl p-8 text-center transition-colors cursor-pointer shadow-[inset_0_0_20px_rgba(16,185,129,0.1)]" onclick="document.getElementById('pm-file-upload').click()">
+                                <input type="file" multiple id="pm-file-upload" class="hidden" />
+                                <div class="flex flex-col items-center gap-3">
+                                    <i id="pm-upload-icon" class="fa-solid fa-file-arrow-up text-4xl text-brand-glow/50"></i>
+                                    <span id="pm-upload-text" class="font-bold text-white drop-shadow-md">اضغط لاختيار الملفات</span>
+                                </div>
+                            </div>
+                            <div id="pm-file-list" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                        </div>
+
+                        <button type="submit" id="btn-submit-upload" class="btn-neon w-full py-4 rounded-xl text-white font-bold text-lg flex justify-center items-center gap-2 mt-4">
+                            <i class="fa-solid fa-paper-plane"></i> رفع واعتماد التقرير
+                        </button>
+                    </form>
+                </div>
+
+                <div id="tab-pm-profile" class="tab-content hidden-view glass-card p-8 rounded-3xl max-w-xl mx-auto">
+                    <h3 class="text-2xl font-bold mb-2 text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-user-gear text-brand-neon ml-2"></i> إعدادات الحساب</h3>
+                    <div id="profile-success" class="hidden mb-6 p-3 bg-brand-neon/20 text-brand-glow rounded-xl border border-brand-neon/50 font-bold text-center shadow-[0_0_15px_rgba(16,185,129,0.3)]">تم الحفظ وتحديث القاعدة بنجاح</div>
+                    <form id="profile-form" class="space-y-5 mt-6">
+                        <div><label class="block text-sm font-bold mb-2 text-brand-glow">الاسم المعروض</label><input type="text" id="prof-name" required class="w-full p-3 rounded-xl bg-[#011a14] border border-brand-neon/30 text-white focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/30 outline-none transition-all" /></div>
+                        <div><label class="block text-sm font-bold mb-2 text-brand-glow">كلمة المرور</label><input type="text" id="prof-pass" required class="w-full p-3 rounded-xl bg-[#011a14] border border-brand-neon/30 text-white focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/30 outline-none transition-all" /></div>
+                        <button type="submit" class="btn-neon w-full py-3.5 rounded-xl text-white font-bold mt-6 text-lg">حفظ التعديلات في Sheet</button>
+                    </form>
+                </div>
+
+                <!-- ADMIN TABS -->
+                <div id="tab-admin-dash" class="tab-content hidden-view fade-in">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="stats-container"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-card p-5 rounded-3xl">
+                            <h3 class="text-lg font-bold mb-3 text-brand-neon drop-shadow-[0_0_5px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-chart-column ml-2"></i>التوزيع الجغرافي</h3>
+                            <div class="relative h-56 w-full"><canvas id="cityChart"></canvas></div>
+                        </div>
+                        <div class="glass-card p-5 rounded-3xl">
+                            <h3 class="text-lg font-bold mb-3 text-brand-neon drop-shadow-[0_0_5px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-chart-pie ml-2"></i>توزيع الميزانية (ريال)</h3>
+                            <div class="relative h-56 w-full"><canvas id="budgetChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-admin-users" class="tab-content hidden-view fade-in glass-card p-8 rounded-3xl">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-users-gear text-brand-neon ml-2"></i>إدارة المشاريع والمدراء</h3>
+                            <p class="text-sm font-semibold opacity-70 mt-1">إنشاء وتعديل بيانات وحسابات مدراء المشاريع المرتبطة بقاعدة البيانات.</p>
+                        </div>
+                        <button onclick="openUserModal()" class="btn-neon px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i> إضافة مشروع ومدير
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-brand-neon/40 shadow-[0_0_20px_rgba(16,185,129,0.1)]">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-[#011a14] text-brand-glow"><tr class="border-b border-brand-neon/40"><th class="p-4">المدير</th><th class="p-4">المشروع</th><th class="p-4">المنطقة</th><th class="p-4 text-center">اليوزر</th><th class="p-4 text-center">إجراءات</th></tr></thead>
+                            <tbody id="users-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-admin-reports" class="tab-content hidden-view fade-in glass-card p-8 rounded-3xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-file-invoice text-brand-neon ml-2"></i>سجل التقارير والأداء</h3>
+                        <button onclick="exportCSV()" class="btn-neon px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-download"></i>تصدير</button>
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-brand-neon/40 shadow-[0_0_20px_rgba(16,185,129,0.1)]"><table class="w-full text-right text-sm"><thead class="bg-[#011a14] text-brand-glow"><tr class="border-b border-brand-neon/40"><th class="p-4">المدير</th><th class="p-4">المشروع</th><th class="p-4">التاريخ</th><th class="p-4 text-center">الإجمالي</th><th class="p-4 text-center">الحالة</th></tr></thead><tbody id="reports-table-body"></tbody></table></div>
+                </div>
+
+                <!-- NEW TABS FOR ADMIN -->
+                <div id="tab-admin-planning" class="tab-content hidden-view fade-in glass-card p-8 rounded-3xl">
+                    <h3 class="text-2xl font-bold mb-6 text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-calendar-check text-brand-neon ml-2"></i>الخطة والجدولة</h3>
+                    <div class="overflow-x-auto rounded-2xl border border-brand-neon/40 shadow-[0_0_20px_rgba(16,185,129,0.1)]"><table class="w-full text-right text-sm"><thead class="bg-[#011a14] text-brand-glow"><tr class="border-b border-brand-neon/40"><th class="p-4">المشروع</th><th class="p-4">تاريخ البدء</th><th class="p-4">تاريخ الانتهاء</th><th class="p-4 text-center w-1/4">نسبة الإنجاز</th></tr></thead><tbody id="planning-table-body"></tbody></table></div>
+                </div>
+
+                <div id="tab-admin-regions" class="tab-content hidden-view fade-in glass-card p-8 rounded-3xl">
+                    <h3 class="text-2xl font-bold mb-6 text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-map-location-dot text-brand-neon ml-2"></i>المناطق التشغيلية</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" id="regions-grid-body"></div>
+                </div>
+
+                <div id="tab-admin-future" class="tab-content hidden-view fade-in glass-card p-8 rounded-3xl">
+                    <h3 class="text-2xl font-bold mb-6 text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-rocket text-brand-neon ml-2"></i>المشاريع المستقبلية (المقترحة)</h3>
+                    <div class="space-y-4" id="future-list-body"></div>
+                </div>
+
+                <div id="tab-admin-challenges" class="tab-content hidden-view fade-in glass-card p-8 rounded-3xl">
+                    <h3 class="text-2xl font-bold mb-6 text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]"><i class="fa-solid fa-triangle-exclamation text-brand-neon ml-2"></i>العقبات والتحديات الميدانية</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="challenges-grid-body"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL FOR ADD/EDIT USER -->
+    <div id="user-modal" class="fixed inset-0 z-[100] flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeUserModal()"></div>
+        <div class="glass-card w-11/12 max-w-2xl p-8 rounded-3xl relative z-10 border border-brand-neon/50 shadow-[0_0_40px_rgba(16,185,129,0.3)]">
+            <button onclick="closeUserModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            
+            <h3 id="user-modal-title" class="text-2xl font-bold text-white mb-6 drop-shadow-[0_0_5px_rgba(16,185,129,0.5)]">إضافة مشروع ومدير جديد</h3>
+            
+            <form id="user-modal-form" class="space-y-4">
+                <input type="hidden" id="modal-user-id" />
+                
+                <div class="border-b border-brand-neon/20 pb-4 mb-4">
+                    <h4 class="text-brand-glow font-bold mb-3"><i class="fa-solid fa-building ml-1"></i> بيانات المشروع</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">اسم المشروع</label>
+                            <input type="text" id="modal-user-project" required class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-2.5 px-3 focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow/50" />
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">المنطقة</label>
+                            <input type="text" id="modal-user-region" required class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-2.5 px-3 focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow/50" />
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">الميزانية التقديرية (ريال)</label>
+                            <input type="number" id="modal-user-budget" class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-2.5 px-3 focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow/50" />
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">تاريخ البدء</label>
+                            <input type="date" id="modal-user-start" class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-2.5 px-3 focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow/50" />
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-brand-glow font-bold mb-3"><i class="fa-solid fa-user-shield ml-1"></i> بيانات الوصول (حساب المدير)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">اسم المدير</label>
+                            <input type="text" id="modal-user-name" required class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-2.5 px-3 focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow/50" />
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">اسم المستخدم (Login)</label>
+                            <input type="text" id="modal-user-username" required class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-2.5 px-3 focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow/50" dir="ltr" />
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">كلمة المرور</label>
+                            <input type="text" id="modal-user-pass" required class="w-full bg-[#011a14]/80 text-white border border-brand-neon/40 rounded-xl py-2.5 px-3 focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow/50" dir="ltr" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-8 pt-4">
+                    <button type="submit" id="modal-save-btn" class="btn-neon flex-1 py-3 rounded-xl text-white font-bold text-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ ومزامنة مع Sheet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. FULL DATA (14 PROJECTS & USERS) ---
+        const LOGO_URL = "https://image2url.com/r2/default/images/1773558610625-b250b6cd-d224-421f-b749-0894a9cf0602.png";
+        
+        // This array simulates the Google Sheet database rows.
+        let MOCK_USERS = [
+            { id: 'admin', role: 'admin', name: 'المدير العام', username: 'admin', password: '123' },
+            { id: 'pm1', role: 'pm', name: 'م. أحمد', username: 'pm_makkah1', password: '123', region: 'مكة المكرمة', project: 'تصميم محطات قطار المشاعر المقدسة', budget: 450000000, progress: 100, status: 'completed', start:'2018-01-15', end:'2020-11-30' },
+            { id: 'pm2', role: 'pm', name: 'م. خالد', username: 'pm_makkah2', password: '123', region: 'مكة المكرمة', project: 'دعم فني هندسي استشاري للمشاعر', budget: 250000000, progress: 65, status: 'ongoing', start:'2022-08-01', end:'2026-12-31' },
+            { id: 'pm3', role: 'pm', name: 'م. فيصل', username: 'pm_jeddah1', password: '123', region: 'جدة', project: 'تطوير المدخل الشمالي لمطار الملك عبدالعزيز', budget: 1250000000, progress: 85, status: 'ongoing', start:'2021-05-01', end:'2026-12-30' },
+            { id: 'pm4', role: 'pm', name: 'م. طارق', username: 'pm_riyadh1', password: '123', region: 'الرياض', project: 'مباني هيئة الزكاة والضريبة والجمارك', budget: 680000000, progress: 40, status: 'delayed', start:'2023-02-01', end:'2025-10-15' },
+            { id: 'pm5', role: 'pm', name: 'م. عمر', username: 'pm_madinah', password: '123', region: 'المدينة المنورة', project: 'تخطيط أراضي الدائري الثالث', budget: 85000000, progress: 60, status: 'ongoing', start:'2023-06-01', end:'2024-12-30' },
+            { id: 'pm6', role: 'pm', name: 'م. وليد', username: 'pm_riyadh2', password: '123', region: 'الرياض', project: 'تحسين وتطوير طرق متفرقة (المرحلة 2)', budget: 350000000, progress: 75, status: 'ongoing', start:'2022-03-01', end:'2024-05-30' },
+            { id: 'pm7', role: 'pm', name: 'م. سعد', username: 'pm_qassim', password: '123', region: 'القصيم', project: 'تصميم 5 تقاطعات وجسور رئيسية', budget: 210000000, progress: 15, status: 'pending', start:'2024-01-01', end:'2026-09-30' },
+            { id: 'pm8', role: 'pm', name: 'م. ياسر', username: 'pm_jeddah2', password: '123', region: 'جدة', project: 'ربط ميناء جدة الإسلامي بمنطقة الخُمرة', budget: 540000000, progress: 90, status: 'ongoing', start:'2022-01-01', end:'2024-12-31' },
+            { id: 'pm9', role: 'pm', name: 'م. عبدالله', username: 'pm_yemen', password: '123', region: 'اليمن', project: 'تأهيل وترميم مطار عدن الدولي', budget: 54375000, progress: 100, status: 'completed', start:'2020-09-01', end:'2022-03-30' },
+            { id: 'pm10', role: 'pm', name: 'م. حسن', username: 'pm_uae', password: '123', region: 'الإمارات', project: 'تصميم شبكة طرق (شوكة - سيجي)', budget: 320000000, progress: 100, status: 'completed', start:'2019-05-01', end:'2021-12-30' },
+            { id: 'pm11', role: 'pm', name: 'م. فهد', username: 'pm_nepal', password: '123', region: 'نيبال', project: 'تطوير سعة مطار كاتماندو', budget: 200000000, progress: 50, status: 'delayed', start:'2022-11-01', end:'2025-06-30' },
+            { id: 'pm12', role: 'pm', name: 'م. محمد', username: 'pm_turkey', password: '123', region: 'تركيا', project: 'تقاطعات وأنفاق أيدين بكوساداسي', budget: 180000000, progress: 80, status: 'ongoing', start:'2023-01-01', end:'2024-11-30' },
+            { id: 'pm13', role: 'pm', name: 'م. علي', username: 'pm_jizan', password: '123', region: 'جيزان', project: 'تطوير مطار الملك عبدالله الجديد', budget: 975000000, progress: 35, status: 'ongoing', start:'2023-05-01', end:'2027-12-30' },
+            { id: 'pm14', role: 'pm', name: 'م. ماجد', username: 'pm_dammam', password: '123', region: 'الدمام', project: 'مستشفى الشفاء التخصصي', budget: 120000000, progress: 95, status: 'ongoing', start:'2022-06-01', end:'2024-09-30' }
+        ];
+
+        const mockReportsLog = [
+            { pm: 'م. أحمد', project: 'تصميم محطات قطار المشاعر المقدسة', date: '2023-10-25', files: 'تقرير.pdf', total: 4, ok: true },
+            { pm: 'م. خالد', project: 'دعم فني هندسي استشاري للمشاعر', date: '2023-10-24', files: 'صور.zip', total: 2, ok: false },
+            { pm: 'م. طارق', project: 'مباني هيئة الزكاة', date: '2023-10-20', files: 'تقرير_اسبوعي.docx', total: 4, ok: true },
+            { pm: 'م. عمر', project: 'تخطيط أراضي الدائري الثالث', date: '2023-10-18', files: 'مخططات.pdf', total: 1, ok: false },
+        ];
+
+        const mockFuture = [
+            { name: "توسعة مستشفى النور", city: "مكة المكرمة", budget: "500,000,000 ريال", status: "قيد الدراسة" },
+            { name: "مترو الرياض الخط البرتقالي", city: "الرياض", budget: "1,200,000,000 ريال", status: "طرح المناقصة" },
+            { name: "تطوير الواجهة البحرية", city: "ينبع", budget: "350,000,000 ريال", status: "تصميم ابتدائي" },
+            { name: "مجمع الدوائر الحكومية", city: "جدة", budget: "850,000,000 ريال", status: "قيد الاعتماد" }
+        ];
+
+        const mockChallenges = [
+            { pm: "م. خالد", project: "دعم فني للمشاعر", issue: "تأخير في التنسيق مع بعض الجهات الخدمية.", date: "2023-10-20", severity: "high" },
+            { pm: "م. طارق", project: "مباني هيئة الزكاة", issue: "نقص في توريد مواد البناء الرئيسية.", date: "2023-10-22", severity: "medium" },
+            { pm: "م. عمر", project: "تخطيط الدائري الثالث", issue: "اعتراضات الملاك على مسارات نزع الملكيات.", date: "2023-10-25", severity: "high" },
+            { pm: "م. فهد", project: "مطار كاتماندو", issue: "تأثير الأحوال الجوية على وتيرة صب الخرسانة.", date: "2023-10-28", severity: "medium" }
+        ];
+
+        let currentUser = null;
+        let chartsInstance = {};
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initParticles();
+            populateDemoUsers();
+        });
+
+        function initParticles() {
+            particlesJS('particles-js', {
+                "particles": { "number": { "value": 50 }, "color": { "value": "#10b981" }, "shape": { "type": "circle" }, "opacity": { "value": 0.5 }, "size": { "value": 3 }, "line_linked": { "enable": true, "distance": 150, "color": "#10b981", "opacity": 0.4, "width": 1 }, "move": { "enable": true, "speed": 2 } },
+                "interactivity": { "events": { "onhover": { "enable": true, "mode": "grab" } } }
+            });
+        }
+
+        // --- LOGIN LOGIC ---
+        document.getElementById('toggle-users-btn').addEventListener('click', (e) => {
+            e.preventDefault(); document.getElementById('users-list').classList.toggle('hidden');
+        });
+
+        function populateDemoUsers() {
+            const container = document.getElementById('users-list');
+            let html = `<div class="font-bold text-brand-neon mb-3 border-b border-brand-neon/30 pb-2 flex justify-between cursor-pointer hover:text-white" onclick="document.getElementById('username').value='admin';document.getElementById('password').value='123';"><span>المدير العام (الأدمن)</span><span class="font-mono">admin / 123</span></div>`;
+            MOCK_USERS.filter(u => u.role === 'pm').forEach(u => {
+                html += `<div class="flex justify-between border-b border-white/10 pb-1.5 cursor-pointer hover:text-brand-glow mt-1.5" onclick="document.getElementById('username').value='${u.username}';document.getElementById('password').value='123';"><span>${u.name} - ${u.region}</span><span class="font-mono text-brand-neon">${u.username}</span></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            const err = document.getElementById('login-error');
+            const btn = document.getElementById('login-btn');
+            
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xl"></i> جاري الدخول...';
+
+            setTimeout(() => {
+                const user = MOCK_USERS.find(x => x.username === u && x.password === p);
+                if (user) {
+                    currentUser = user;
+                    err.classList.add('hidden');
+                    initApp();
+                } else {
+                    err.textContent = 'بيانات الدخول غير صحيحة.';
+                    err.classList.remove('hidden');
+                }
+                btn.innerHTML = 'تسجيل الدخول للنظام';
+            }, 600);
+        });
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('view-admin-hub').classList.add('hidden-view');
+            document.getElementById('view-app-layout').classList.add('hidden-view');
+            document.getElementById('view-login').classList.remove('hidden-view');
+            document.getElementById('login-form').reset();
+            Object.values(chartsInstance).forEach(c => c.destroy());
+        }
+
+        // --- APP NAVIGATION ---
+        function initApp() {
+            document.getElementById('view-login').classList.add('hidden-view');
+            
+            document.getElementById('user-name-display').textContent = currentUser.name;
+            
+            if (currentUser.role === 'admin') {
+                document.getElementById('sidebar-role-title').textContent = 'الإدارة المركزية';
+                document.getElementById('user-role-display').textContent = 'المدير العام للمنظومة';
+                buildAdminSidebar();
+                renderAdminHub();
+                document.getElementById('view-admin-hub').classList.remove('hidden-view');
+            } else {
+                document.getElementById('sidebar-role-title').textContent = 'إدارة المشاريع';
+                document.getElementById('user-role-display').textContent = currentUser.project.substring(0,25)+'...';
+                buildPMSidebar();
+                
+                document.getElementById('pm-project-name').value = currentUser.project;
+                document.getElementById('pm-project-region').value = currentUser.region;
+                document.getElementById('prof-name').value = currentUser.name;
+                document.getElementById('prof-pass').value = currentUser.password;
+                
+                document.getElementById('view-app-layout').classList.remove('hidden-view');
+                switchTab('pm-upload');
+            }
+        }
+
+        function buildAdminSidebar() {
+            const items = [
+                { id: 'dash', label: 'لوحة التحكم', icon: 'fa-chart-pie', nav: 'admin-dash' },
+                { id: 'users', label: 'حسابات المدراء', icon: 'fa-users-gear', nav: 'admin-users' },
+                { id: 'reports', label: 'سجل التقارير', icon: 'fa-file-invoice', nav: 'admin-reports' },
+                { id: 'planning', label: 'الخطة والجدولة', icon: 'fa-calendar-check', nav: 'admin-planning' },
+                { id: 'regions', label: 'المناطق التشغيلية', icon: 'fa-map-location-dot', nav: 'admin-regions' },
+                { id: 'future', label: 'المشاريع المستقبلية', icon: 'fa-rocket', nav: 'admin-future' },
+                { id: 'challenges', label: 'العقبات والتحديات', icon: 'fa-triangle-exclamation', nav: 'admin-challenges' },
+            ];
+            let html = `<p class="px-3 text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">الأقسام الإدارية</p>`;
+            items.forEach(i => {
+                html += `<button onclick="switchTab('${i.nav}')" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all text-gray-300 hover:bg-brand-neon/20 hover:text-brand-glow hover:border border-transparent hover:border-brand-neon/30" data-target="${i.nav}"><i class="fa-solid ${i.icon} text-brand-neon text-lg"></i><span>${i.label}</span></button>`;
+            });
+            document.getElementById('nav-sidebar-items').innerHTML = html;
+            document.getElementById('btn-back-hub').classList.remove('hidden-view');
+        }
+
+        function buildPMSidebar() {
+            let html = `
+                <button onclick="switchTab('pm-upload')" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all text-gray-300 hover:bg-brand-neon/20 hover:text-brand-glow mb-2" data-target="pm-upload"><i class="fa-solid fa-cloud-arrow-up text-brand-neon text-lg"></i><span>رفع تقرير (مزامنة)</span></button>
+                <button onclick="switchTab('pm-profile')" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all text-gray-300 hover:bg-brand-neon/20 hover:text-brand-glow" data-target="pm-profile"><i class="fa-solid fa-user-gear text-brand-neon text-lg"></i><span>الملف الشخصي</span></button>
+            `;
+            document.getElementById('nav-sidebar-items').innerHTML = html;
+            document.getElementById('btn-back-hub').classList.add('hidden-view');
+        }
+
+        function backToHub() {
+            document.getElementById('view-app-layout').classList.add('hidden-view');
+            document.getElementById('view-admin-hub').classList.remove('hidden-view');
+        }
+
+        function switchTab(tabId) {
+            if (currentUser.role === 'admin') {
+                document.getElementById('view-admin-hub').classList.add('hidden-view');
+                document.getElementById('view-app-layout').classList.remove('hidden-view');
+            }
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden-view'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('bg-brand-neon/20', 'text-brand-glow', 'border', 'border-brand-neon/50', 'shadow-[0_0_15px_rgba(16,185,129,0.2)]');
+                el.classList.add('text-gray-300');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden-view');
+            const btn = document.querySelector(`.nav-btn[data-target="${tabId}"]`);
+            if(btn) {
+                btn.classList.add('bg-brand-neon/20', 'text-brand-glow', 'border', 'border-brand-neon/50', 'shadow-[0_0_15px_rgba(16,185,129,0.2)]');
+                btn.classList.remove('text-gray-300');
+            }
+
+            if (tabId === 'admin-dash') renderAdminDash();
+            if (tabId === 'admin-users') renderAdminUsers();
+            if (tabId === 'admin-reports') renderAdminReports();
+            if (tabId === 'admin-planning') renderAdminPlanning();
+            if (tabId === 'admin-regions') renderAdminRegions();
+            if (tabId === 'admin-future') renderAdminFuture();
+            if (tabId === 'admin-challenges') renderAdminChallenges();
+        }
+
+        // --- ADMIN HUB (FULL SCREEN CIRCLE) ---
+        function renderAdminHub() {
+            const items = [
+                { label: 'لوحة التحكم', icon: 'fa-chart-pie', nav: 'admin-dash' },
+                { label: 'المدراء', icon: 'fa-users-gear', nav: 'admin-users' },
+                { label: 'التقارير', icon: 'fa-file-invoice', nav: 'admin-reports' },
+                { label: 'الجدولة', icon: 'fa-calendar-check', nav: 'admin-planning' },
+                { label: 'المناطق', icon: 'fa-map-location-dot', nav: 'admin-regions' },
+                { label: 'المستقبلية', icon: 'fa-rocket', nav: 'admin-future' },
+                { label: 'العقبات', icon: 'fa-triangle-exclamation', nav: 'admin-challenges' },
+            ];
+
+            const radius = window.innerWidth < 600 ? 200 : 320; 
+            const centerX = window.innerWidth < 600 ? 250 : 400;
+            const centerY = window.innerWidth < 600 ? 250 : 400;
+
+            // Updated Hub UI: Solid dark green circle with white logo and neon borders
+            let html = `
+            <div class="absolute inset-0 rounded-full border-[2px] border-brand-neon/50 shadow-[0_0_60px_rgba(16,185,129,0.5)] animate-[spin_60s_linear_infinite]"></div>
+            <div class="absolute inset-10 rounded-full border border-brand-neon/30 animate-[spin_40s_linear_infinite_reverse]"></div>
+            
+            <div class="absolute z-20 w-64 h-64 rounded-full border-[4px] border-brand-neon shadow-[0_0_50px_rgba(16,185,129,0.8)] flex items-center justify-center flex-col p-4 bg-brand-dark transition-transform hover:scale-105 duration-300">
+               <img src="${LOGO_URL}" alt="Logo" class="w-40 h-40 object-contain logo-img hub-logo-blink drop-shadow-[0_0_20px_rgba(255,255,255,0.8)]" />
+               <h2 class="font-black text-sm mt-1 tracking-widest text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]">EURO CONSULT</h2>
+            </div>
+            `;
+
+            items.forEach((item, index) => {
+                const angleDeg = (360 / items.length) * index - 90;
+                const angleRad = (angleDeg * Math.PI) / 180;
+                const left = centerX + radius * Math.cos(angleRad);
+                const top = centerY + radius * Math.sin(angleRad);
+
+                html += `
+                <button onclick="switchTab('${item.nav}')" class="absolute group flex flex-col items-center gap-3 hover:scale-110 transition-all cursor-pointer z-30 w-32" style="left: ${left}px; top: ${top}px; transform: translate(-50%, -50%);">
+                    <div class="w-16 h-16 rounded-full flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.3)] transition-all bg-[#011a14] border-2 border-brand-neon/60 group-hover:border-brand-glow group-hover:shadow-[0_0_40px_rgba(52,211,153,0.8)] group-hover:bg-brand-main">
+                        <i class="fa-solid ${item.icon} text-2xl text-brand-neon group-hover:text-white drop-shadow-[0_0_5px_rgba(16,185,129,0.5)]"></i>
+                    </div>
+                    <span class="font-bold text-sm text-white drop-shadow-md bg-[#011a14]/90 px-4 py-1.5 rounded-full border border-brand-neon/40 group-hover:border-brand-glow group-hover:text-brand-glow shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                        ${item.label}
+                    </span>
+                </button>
+                `;
+            });
+
+            document.getElementById('hub-container').innerHTML = html;
+            document.getElementById('hub-container').style.width = `${centerX*2}px`;
+            document.getElementById('hub-container').style.height = `${centerY*2}px`;
+        }
+
+        // --- ADMIN DATA RENDERING ---
+        function renderAdminDash() {
+            const projects = MOCK_USERS.filter(u => u.role === 'pm');
+            const total = projects.length;
+            const completed = projects.filter(p => p.status === 'completed').length;
+            const delayed = projects.filter(p => p.status === 'delayed').length;
+            const totalBudget = projects.reduce((acc, curr) => acc + (curr.budget || 0), 0);
+            const avgProg = total ? Math.round(projects.reduce((acc, curr) => acc + (curr.progress||0), 0) / total) : 0;
+
+            document.getElementById('stats-container').innerHTML = `
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-brand-neon"><p class="text-gray-300 text-sm font-bold mb-1">المشاريع القائمة</p><h3 class="text-3xl font-black text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">${total}</h3></div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-brand-gold"><p class="text-gray-300 text-sm font-bold mb-1">المحفظة (ريال)</p><h3 class="text-2xl font-black text-brand-goldLight drop-shadow-[0_0_8px_rgba(212,175,55,0.5)]">${(totalBudget/1000000).toFixed(0)}M</h3></div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-blue-400"><p class="text-gray-300 text-sm font-bold mb-1">متوسط الإنجاز</p><h3 class="text-3xl font-black text-blue-300 drop-shadow-[0_0_8px_rgba(96,165,250,0.5)]">${avgProg}%</h3></div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-red-500"><p class="text-gray-300 text-sm font-bold mb-1">مشاريع متعثرة</p><h3 class="text-3xl font-black text-red-400 drop-shadow-[0_0_8px_rgba(248,113,113,0.5)]">${delayed}</h3></div>
+            `;
+
+            // Charts
+            const cityCounts = {}; const cityBudgets = {};
+            projects.forEach(p => { cityCounts[p.region] = (cityCounts[p.region]||0)+1; cityBudgets[p.region] = (cityBudgets[p.region]||0)+p.budget; });
+
+            if(chartsInstance.city) chartsInstance.city.destroy();
+            if(chartsInstance.budget) chartsInstance.budget.destroy();
+
+            chartsInstance.city = new Chart(document.getElementById('cityChart').getContext('2d'), {
+                type: 'bar', 
+                data: { labels: Object.keys(cityCounts), datasets: [{ data: Object.values(cityCounts), backgroundColor: '#10b981', borderRadius: 6, barThickness: 20 }] },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, 
+                    plugins: { legend: { display: false } }, 
+                    scales: { 
+                        x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: {family:'Cairo', weight:'bold'} } }, 
+                        y: { grid: { color: 'rgba(16,185,129,0.1)' }, ticks: { color: '#e2e8f0', stepSize: 1, font: {family:'Cairo'} } } 
+                    } 
+                }
+            });
+
+            chartsInstance.budget = new Chart(document.getElementById('budgetChart').getContext('2d'), {
+                type: 'doughnut', data: { labels: Object.keys(cityBudgets), datasets: [{ data: Object.values(cityBudgets), backgroundColor: ['#10b981', '#047857', '#D4AF37', '#34d399', '#064e3b', '#FBE8A6'], borderWidth: 1, borderColor: '#011a14' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'left', labels: { color: '#e2e8f0', font: {family:'Cairo', weight:'bold'} } } } }
+            });
+        }
+
+        // --- ADMIN USERS (CRUD) ---
+        function renderAdminUsers() {
+            let html = '';
+            MOCK_USERS.filter(u => u.role === 'pm').forEach(u => {
+                html += `<tr class="border-t border-brand-neon/20 hover:bg-brand-neon/10 transition-colors">
+                    <td class="p-4 font-bold text-white">${u.name}</td>
+                    <td class="p-4 text-gray-300 font-medium">${u.project}</td>
+                    <td class="p-4 text-brand-goldLight font-bold">${u.region}</td>
+                    <td class="p-4 text-center font-mono text-brand-glow bg-brand-dark/30 rounded-lg m-2" dir="ltr">${u.username}</td>
+                    <td class="p-4 text-center">
+                        <button onclick="editUser('${u.id}')" class="text-brand-glow hover:text-white mx-1" title="تعديل بيانات المدير أو المشروع"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteUser('${u.id}')" class="text-red-400 hover:text-white mx-1" title="حذف المشروع نهائياً"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('users-table-body').innerHTML = html;
+        }
+
+        function openUserModal() {
+            document.getElementById('modal-user-id').value = '';
+            document.getElementById('user-modal-form').reset();
+            document.getElementById('user-modal-title').textContent = 'إضافة مشروع ومدير جديد';
+            document.getElementById('user-modal').classList.remove('hidden');
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.add('hidden');
+        }
+
+        function editUser(id) {
+            const user = MOCK_USERS.find(u => u.id === id);
+            if(!user) return;
+            document.getElementById('modal-user-id').value = user.id;
+            document.getElementById('modal-user-project').value = user.project || '';
+            document.getElementById('modal-user-region').value = user.region || '';
+            document.getElementById('modal-user-budget').value = user.budget || 0;
+            document.getElementById('modal-user-start').value = user.start || '';
+            
+            document.getElementById('modal-user-name').value = user.name || '';
+            document.getElementById('modal-user-username').value = user.username || '';
+            document.getElementById('modal-user-pass').value = user.password || '';
+            
+            document.getElementById('user-modal-title').textContent = 'تعديل بيانات المشروع وحساب المدير';
+            document.getElementById('user-modal').classList.remove('hidden');
+        }
+
+        function deleteUser(id) {
+            if(confirm('هل أنت متأكد من حذف هذا المشروع وحساب المدير المرتبط به؟ (سيتم مزامنة الحذف مع قاعدة بيانات جوجل)')) {
+                MOCK_USERS = MOCK_USERS.filter(u => u.id !== id);
+                renderAdminUsers();
+                // محاكاة إرسال طلب للحذف من Google Sheets
+                console.log(`[API Sim] DELETE User/Project sent to Google Sheets for ID: ${id}`);
+            }
+        }
+
+        document.getElementById('user-modal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('modal-user-id').value;
+            const newUser = {
+                id: id || 'pm' + Date.now(),
+                role: 'pm',
+                project: document.getElementById('modal-user-project').value,
+                region: document.getElementById('modal-user-region').value,
+                budget: parseFloat(document.getElementById('modal-user-budget').value || 0),
+                start: document.getElementById('modal-user-start').value,
+                name: document.getElementById('modal-user-name').value,
+                username: document.getElementById('modal-user-username').value,
+                password: document.getElementById('modal-user-pass').value,
+                progress: id ? MOCK_USERS.find(u => u.id === id).progress : 0, // Keep progress if editing
+                status: id ? MOCK_USERS.find(u => u.id === id).status : 'ongoing'
+            };
+
+            const btn = document.getElementById('modal-save-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري المزامنة مع Sheet...';
+            
+            setTimeout(() => {
+                if(id) {
+                    const index = MOCK_USERS.findIndex(u => u.id === id);
+                    MOCK_USERS[index] = newUser;
+                } else {
+                    MOCK_USERS.push(newUser);
+                }
+                
+                // محاكاة إرسال البيانات للتحديث/الإضافة في Google Sheets
+                console.log(`[API Sim] User/Project DATA sent to Google Sheets:`, newUser);
+
+                renderAdminUsers();
+                if(currentView === 'admin-dash') renderAdminDash();
+                if(currentView === 'admin-planning') renderAdminPlanning();
+                if(currentView === 'admin-regions') renderAdminRegions();
+                
+                closeUserModal();
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> حفظ ومزامنة مع Sheet';
+            }, 800);
+        });
+
+        // --- ADMIN REPORTS & OTHER TABS ---
+        function renderAdminReports() {
+            let html = '';
+            mockReportsLog.forEach(log => {
+                const statusClass = log.ok ? 'bg-green-500/20 text-green-400 border-green-500/50 shadow-[0_0_10px_rgba(34,197,94,0.3)]' : 'bg-red-500/20 text-red-400 border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.3)]';
+                html += `<tr class="border-t border-brand-neon/20 hover:bg-brand-neon/10 transition-colors"><td class="p-4 text-white font-bold">${log.pm}</td><td class="p-4 text-gray-300 font-medium">${log.project}</td><td class="p-4 text-gray-400" dir="ltr">${log.date}</td><td class="p-4 text-center text-lg text-white font-bold">${log.total}</td><td class="p-4 text-center"><div class="mx-auto w-fit px-4 py-1.5 rounded-full text-xs border font-bold ${statusClass}">${log.ok ? '<i class="fa-solid fa-check mr-1"></i>مكتمل' : '<i class="fa-solid fa-xmark mr-1"></i>غير مكتمل'}</div></td></tr>`;
+            });
+            document.getElementById('reports-table-body').innerHTML = html;
+        }
+
+        function renderAdminPlanning() {
+            let html = '';
+            MOCK_USERS.filter(u=>u.role==='pm').forEach(p => {
+                html += `<tr class="border-t border-brand-neon/20 hover:bg-brand-neon/10 transition-colors"><td class="p-4 font-bold text-white">${p.project}</td><td class="p-4 text-brand-glow font-mono" dir="ltr">${p.start||'-'}</td><td class="p-4 text-brand-goldLight font-mono" dir="ltr">${p.end||'-'}</td><td class="p-4"><div class="w-full bg-[#011a14] rounded-full h-2.5 border border-brand-neon/30"><div class="bg-gradient-to-l from-brand-neon to-brand-glow h-2.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]" style="width:${p.progress}%"></div></div></td></tr>`;
+            });
+            document.getElementById('planning-table-body').innerHTML = html;
+        }
+
+        function renderAdminRegions() {
+            const counts = {}; MOCK_USERS.filter(u=>u.role==='pm').forEach(p => counts[p.region] = (counts[p.region]||0)+1);
+            let html = '';
+            Object.keys(counts).forEach(r => {
+                html += `<div class="glass-card border-brand-neon/40 p-6 rounded-2xl text-center hover:border-brand-neon hover:shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all group"><i class="fa-solid fa-map-location-dot text-4xl text-brand-neon mb-4 group-hover:text-white drop-shadow-[0_0_10px_rgba(16,185,129,0.8)] transition-colors"></i><h4 class="text-xl font-bold text-white mb-2">${r}</h4><p class="text-brand-goldLight font-bold bg-brand-dark px-3 py-1 rounded-full inline-block border border-brand-gold/30">${counts[r]} مشاريع نشطة</p></div>`;
+            });
+            document.getElementById('regions-grid-body').innerHTML = html;
+        }
+
+        function renderAdminFuture() {
+            let html = '';
+            mockFuture.forEach(f => {
+                html += `<div class="glass-card border-brand-neon/30 p-5 rounded-2xl flex justify-between items-center hover:bg-brand-neon/10 transition-colors"><div class="flex items-center gap-4"><div class="w-12 h-12 bg-[#011a14] border border-brand-neon/50 rounded-full flex items-center justify-center shadow-[0_0_10px_rgba(16,185,129,0.3)]"><i class="fa-solid fa-rocket text-xl text-brand-neon"></i></div><div><h4 class="font-bold text-white text-lg">${f.name}</h4><p class="text-sm text-gray-400 mt-1"><i class="fa-solid fa-map-pin ml-1 text-brand-gold"></i>${f.city}</p></div></div><div class="text-left"><p class="font-bold text-brand-glow text-lg">${f.budget}</p><span class="text-xs px-3 py-1 bg-brand-dark text-white rounded-full border border-brand-neon/50 mt-1 inline-block shadow-sm">${f.status}</span></div></div>`;
+            });
+            document.getElementById('future-list-body').innerHTML = html;
+        }
+
+        function renderAdminChallenges() {
+            let html = '';
+            mockChallenges.forEach(c => {
+                const color = c.severity === 'high' ? 'text-red-300 border-red-500/50 bg-red-900/20 shadow-[inset_0_0_20px_rgba(239,68,68,0.1)]' : 'text-orange-300 border-orange-500/50 bg-orange-900/20 shadow-[inset_0_0_20px_rgba(249,115,22,0.1)]';
+                const icon = c.severity === 'high' ? 'fa-triangle-exclamation text-red-500' : 'fa-circle-exclamation text-orange-500';
+                html += `<div class="${color} p-6 rounded-2xl border backdrop-blur-md"><div class="flex justify-between items-start mb-3"><div class="flex items-center gap-3"><i class="fa-solid ${icon} text-2xl drop-shadow-md"></i><div><span class="font-bold text-white block">${c.project}</span><span class="text-xs text-gray-400">${c.pm}</span></div></div><span class="text-xs font-mono bg-black/40 px-2 py-1 rounded border border-white/10" dir="ltr">${c.date}</span></div><p class="text-sm font-semibold text-gray-200 mt-3 bg-black/20 p-3 rounded-xl border border-white/5 leading-relaxed">${c.issue}</p></div>`;
+            });
+            document.getElementById('challenges-grid-body').innerHTML = html;
+        }
+
+        function exportCSV() { alert('تم التصدير بنجاح (Simulation)'); }
+
+        // --- PM FILE UPLOAD LOGIC ---
+        document.getElementById('pm-file-upload').addEventListener('change', function(e) {
+            const files = e.target.files;
+            if(files.length > 0) {
+                document.getElementById('pm-upload-icon').className = 'fa-solid fa-file-circle-check text-4xl text-brand-neon drop-shadow-[0_0_10px_rgba(16,185,129,0.8)]';
+                document.getElementById('pm-upload-text').textContent = `تم اختيار ${files.length} ملفات جاهزة للرفع`;
+                let html = '';
+                for(let f of files) html += `<div class="bg-[#011a14] p-3 rounded-xl border border-brand-neon/40 text-sm text-white truncate shadow-[0_0_10px_rgba(16,185,129,0.1)] font-medium"><i class="fa-solid fa-file-lines text-brand-glow ml-2"></i>${f.name}</div>`;
+                document.getElementById('pm-file-list').innerHTML = html;
+            }
+        });
+
+        document.getElementById('upload-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-upload');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xl"></i> جاري مزامنة الملفات مع السحابة...';
+            setTimeout(() => {
+                document.getElementById('upload-success').classList.remove('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> رفع واعتماد التقرير';
+                document.getElementById('pm-file-list').innerHTML = '';
+                document.getElementById('pm-upload-text').textContent = 'اضغط لاختيار الملفات';
+                document.getElementById('pm-upload-icon').className = 'fa-solid fa-file-arrow-up text-4xl text-gray-400';
+                setTimeout(() => document.getElementById('upload-success').classList.add('hidden'), 4000);
+            }, 2000);
+        });
+
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Local update
+            currentUser.name = document.getElementById('prof-name').value;
+            currentUser.password = document.getElementById('prof-pass').value;
+            
+            // Sync with MOCK_USERS database
+            const index = MOCK_USERS.findIndex(u => u.id === currentUser.id);
+            if(index !== -1) MOCK_USERS[index] = currentUser;
+
+            // Simulating API call to Google Sheets Database
+            console.log(`[API Sim] PM Profile Updated in Google Sheets:`, currentUser);
+
+            document.getElementById('user-name-display').textContent = currentUser.name;
+            document.getElementById('profile-success').classList.remove('hidden');
+            setTimeout(() => document.getElementById('profile-success').classList.add('hidden'), 3000);
+        });
+
+    </script>
+</body>
+</html>
